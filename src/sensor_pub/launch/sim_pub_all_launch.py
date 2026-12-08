@@ -8,7 +8,7 @@ sonar_config = os.path.join(
         get_package_share_directory("sensor_pub"), "cfg", "sonar.yaml"
     )
 sensor_config = os.path.join(
-        get_package_share_directory("sensor_pub"), "cfg", "moos_param.yaml"
+        get_package_share_directory("sensor_pub"), "cfg", "csv_param.yaml"
     )
 
 def generate_launch_description():

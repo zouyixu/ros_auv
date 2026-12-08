@@ -1,6 +1,5 @@
 /**:
-  ros_parameters:
+  ros__parameters:
     host: 192.168.1.24
     port: 9000
     client_name: "pReader"
-    rate_hz: 9
