@@ -8,7 +8,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.qos import QoSProfile
 
-from oculus_ros2.oculus_interfaces.msg import Ping
+from oculus_interfaces.msg import Ping
 
 
 class SonarSimulator(Node):

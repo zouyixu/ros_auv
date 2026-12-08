@@ -7,7 +7,7 @@ import numpy as np
 from sensor_msgs.msg import Imu
 from geometry_msgs.msg import TwistStamped, TransformStamped
 from nav_msgs.msg import Odometry
-from tf2_ros import TransformBroadcaster
+from tf2_ros import TransformBroadcaster, StaticTransformBroadcaster
 
 def rotate_vector(q, v):
     # 将机体坐标系向量转换到世界坐标系
@@ -52,6 +52,10 @@ class AUVStateEstimator(Node):
             10
         )
 
+        self.publish_timer = self.create_timer(
+            0.1,
+            self.timer_callback
+        )
         # 发布位姿
         self.odom_pub = self.create_publisher(
             Odometry,
@@ -61,7 +65,10 @@ class AUVStateEstimator(Node):
 
         # 发布动态坐标变换
         self.tf_broadcaster = TransformBroadcaster(self)
-
+        # 发布静态坐标变换
+        self.static_tf_broadcaster = StaticTransformBroadcaster(self)
+        self.l_sonar=1.25
+        self.q_sonar=[0.0, 0.0, 0.0, 1.0]
         self.get_logger().info('AUV State Estimator Started')
 
     @staticmethod
@@ -135,8 +142,6 @@ class AUVStateEstimator(Node):
         # 更新位置
         self.position += velocity_world * dt
 
-        self.publish_odometry(msg.header.stamp)
-
     def publish_odometry(self, stamp):
 
         odom = Odometry()
@@ -170,17 +175,19 @@ class AUVStateEstimator(Node):
 
         self.odom_pub.publish(odom)
 
+    def publish_tf(self, stamp):
         # 发布 TF
         tf = TransformStamped()
 
         tf.header.stamp = stamp
         tf.header.frame_id = 'odom'
-        tf.child_frame_id = 'base_link' 
+        tf.child_frame_id = 'base_link'
 
         tf.transform.translation.x = float(self.position[0])
         tf.transform.translation.y = float(self.position[1])
         tf.transform.translation.z = float(self.position[2])
 
+        q = self.orientation
         tf.transform.rotation.x = float(q[0])
         tf.transform.rotation.y = float(q[1])
         tf.transform.rotation.z = float(q[2])
@@ -188,6 +195,32 @@ class AUVStateEstimator(Node):
 
         self.tf_broadcaster.sendTransform(tf)
 
+    def publish_static_tf(self,stamp):
+        # 发布静态 TF
+        tf = TransformStamped()
+
+        tf.header.stamp = stamp
+        tf.header.frame_id = 'base_link'
+        tf.child_frame_id = 'sonar_link'
+
+        tf.transform.translation.x = self.l_sonar
+        tf.transform.translation.y = 0.0
+        tf.transform.translation.z = 0.0
+
+        q = [0.0, 0.0, 0.0, 1.0]  # 默认四元数，表示没有旋转
+        tf.transform.rotation.x = float(q[0])
+        tf.transform.rotation.y = float(q[1])
+        tf.transform.rotation.z = float(q[2])
+        tf.transform.rotation.w = float(q[3])
+
+        self.static_tf_broadcaster.sendTransform(tf)
+
+    def timer_callback(self):
+        # 定时发布里程计和 TF
+        stamp = self.get_clock().now().to_msg()
+        self.publish_odometry(stamp)
+        self.publish_tf(stamp)
+        self.publish_static_tf(stamp)
 
 def main(args=None):
 
