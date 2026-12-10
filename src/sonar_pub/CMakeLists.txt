@@ -7,9 +7,26 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
+
+add_executable(sonar_pub src/sonar_pub.cpp)
+
+target_include_directories(sonar_pub PRIVATE
+${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+target_link_libraries(sonar_pub PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/lib/libM1200dSDK.a)
+  pthread)
+
+ament_target_dependencies(sonar_pub
+  rclcpp
+)
+install(TARGETS sonar_pub
+  DESTINATION lib/${PROJECT_NAME}
+)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

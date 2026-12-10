@@ -8,7 +8,6 @@ from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Imu
 from geometry_msgs.msg import TwistStamped
 from sensor_msgs.msg import NavSatFix
-from sensor_msgs.msg import NavSatStatus
 from auv_interfaces.msg import AUVDepth
 
 IMU_VARIABLES = [
@@ -208,7 +207,7 @@ class MoosSensorBridge(Node):
         self.dvl_pub.publish(msg)
 
     # ----------------------------------------------------
-    # Publish Position
+    # Publish GPS
     # ----------------------------------------------------
 
     def publish_gps(self, data, stamp):
@@ -250,25 +249,28 @@ class MoosSensorBridge(Node):
 
         self.gps_pub.publish(msg)
 
+    # ----------------------------------------------------
+    # Publish Depth
+    # ----------------------------------------------------
     def publish_depth(self, data, stamp):
-        required = ["NAV_DEPTH","DVL_BD_altitude"]
-        if not all(key in data for key in required):
-            return
-
-        try:
-            depth = float(data["NAV_DEPTH"])
-            altitude = float(data["DVL_BD_altitude"])
-        except (TypeError, ValueError):
-            return
-
         msg = AUVDepth()
+
+        if "NAV_DEPTH" in data:
+            try:
+                msg.depth = float(data["NAV_DEPTH"])
+                msg.depth_valid = True
+            except (TypeError, ValueError):
+                pass
+
+        if "DVL_BD_altitude" in data:
+            try:
+                msg.altitude = float(data["DVL_BD_altitude"])
+                msg.altitude_valid = True
+            except (TypeError, ValueError):
+                pass
 
         msg.header.stamp = stamp
         msg.header.frame_id = self.dvl_frame
-
-        # Depth in meters
-        msg.depth = depth
-        msg.altitude = altitude
 
         self.depth_pub.publish(msg)
 
@@ -286,6 +288,7 @@ class MoosSensorBridge(Node):
         self.publish_dvl(data, stamp)
         self.publish_gps(data, stamp)
         self.publish_depth(data, stamp)
+
     # ----------------------------------------------------
     # Shutdown
     # ----------------------------------------------------
