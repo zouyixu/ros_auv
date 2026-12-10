@@ -8,7 +8,7 @@ from launch_ros.actions import Node
 def generate_launch_description():
 
     sonar_config = os.path.join(
-        get_package_share_directory("oculus_ros2"), "cfg", "sonar.yaml"
+        get_package_share_directory("sensor_pub"), "cfg", "oculus.yaml"
     )
     moos_config = os.path.join(
         get_package_share_directory("sensor_pub"), "cfg", "moos_param.yaml"

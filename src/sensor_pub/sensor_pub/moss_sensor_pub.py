@@ -1,4 +1,4 @@
-from moos_client import MoosClient
+from sensor_pub.moos_client import MoosClient
 import math
 
 import rclpy
@@ -7,6 +7,9 @@ from rclpy.qos import qos_profile_sensor_data
 
 from sensor_msgs.msg import Imu
 from geometry_msgs.msg import TwistStamped
+from sensor_msgs.msg import NavSatFix
+from sensor_msgs.msg import NavSatStatus
+from auv_interfaces.msg import AUVDepth
 
 IMU_VARIABLES = [
     "IMU_GX", "IMU_GY", "IMU_GZ",
@@ -21,6 +24,13 @@ DVL_VARIABLES = [
     "DVL_BD_altitude",
 ]
 
+OTHER_VARIABLES = [
+    "NAV_DEPTH",
+    "NAV_LAT",
+    "NAV_LONG",
+]
+
+SAMPLING_VARIABLES = IMU_VARIABLES + DVL_VARIABLES + OTHER_VARIABLES
 # ============================================================
 # ROS 2 节点
 # ============================================================
@@ -38,8 +48,9 @@ class MoosSensorBridge(Node):
         self.declare_parameter("port", 9000)
         self.declare_parameter("client_name", "pMoosSensorBridge")
         self.declare_parameter("publish_rate", 10.0)
-        self.declare_parameter("imu_frame", "imu_link")
-        self.declare_parameter("dvl_frame", "dvl_link")
+        self.declare_parameter("imu_frame", "base_link")
+        self.declare_parameter("dvl_frame", "base_link")
+        self.declare_parameter("gps_frame", "base_link")
 
         host = self.get_parameter("host").value
         port = self.get_parameter("port").value
@@ -47,6 +58,7 @@ class MoosSensorBridge(Node):
         rate = self.get_parameter("publish_rate").value
         self.imu_frame = self.get_parameter("imu_frame").value
         self.dvl_frame = self.get_parameter("dvl_frame").value
+        self.gps_frame = self.get_parameter("gps_frame").value
         if rate <= 0:
             raise ValueError("publish_rate must be positive")
 
@@ -63,13 +75,23 @@ class MoosSensorBridge(Node):
             "/dvl/twist",
             qos_profile_sensor_data
         )
+        self.gps_pub = self.create_publisher(
+            NavSatFix,
+            "/auv/gps",
+            qos_profile_sensor_data
+        )
+        self.depth_pub = self.create_publisher(
+            AUVDepth,
+            "/auv/depth",
+            qos_profile_sensor_data
+        )
 
         # ---------------- MOOS Client ----------------
 
         self.moos = MoosClient(
             host,
             port,
-            IMU_VARIABLES + DVL_VARIABLES,
+            SAMPLING_VARIABLES,
             client_name
         )
 
@@ -186,6 +208,71 @@ class MoosSensorBridge(Node):
         self.dvl_pub.publish(msg)
 
     # ----------------------------------------------------
+    # Publish Position
+    # ----------------------------------------------------
+
+    def publish_gps(self, data, stamp):
+        required = ["NAV_LAT", "NAV_LONG"]
+        if not all(key in data for key in required):
+            return
+
+        try:
+            latitude = float(data["NAV_LAT"])
+            longitude = float(data["NAV_LONG"])
+        except (TypeError, ValueError):
+            return
+
+        # Validate geographic coordinates
+        if not (
+            math.isfinite(latitude)
+            and math.isfinite(longitude)
+            and -90.0 <= latitude <= 90.0
+            and -180.0 <= longitude <= 180.0
+        ):
+            return
+
+        msg = NavSatFix()
+
+        msg.header.stamp = stamp
+        msg.header.frame_id = self.gps_frame
+
+        # Geographic coordinates
+        msg.latitude = latitude
+        msg.longitude = longitude
+
+        # Unknown ellipsoidal altitude
+        msg.altitude = float("nan")
+
+        # Covariance unknown
+        msg.position_covariance_type = (
+            NavSatFix.COVARIANCE_TYPE_UNKNOWN
+        )
+
+        self.gps_pub.publish(msg)
+
+    def publish_depth(self, data, stamp):
+        required = ["NAV_DEPTH","DVL_BD_altitude"]
+        if not all(key in data for key in required):
+            return
+
+        try:
+            depth = float(data["NAV_DEPTH"])
+            altitude = float(data["DVL_BD_altitude"])
+        except (TypeError, ValueError):
+            return
+
+        msg = AUVDepth()
+
+        msg.header.stamp = stamp
+        msg.header.frame_id = self.dvl_frame
+
+        # Depth in meters
+        msg.depth = depth
+        msg.altitude = altitude
+
+        self.depth_pub.publish(msg)
+
+    # ----------------------------------------------------
     # Timer callback
     # ----------------------------------------------------
 
@@ -197,7 +284,8 @@ class MoosSensorBridge(Node):
 
         self.publish_imu(data, stamp)
         self.publish_dvl(data, stamp)
-
+        self.publish_gps(data, stamp)
+        self.publish_depth(data, stamp)
     # ----------------------------------------------------
     # Shutdown
     # ----------------------------------------------------

@@ -2,7 +2,7 @@
 # 1. MOOS V10 通信协议
 # ============================================================
 
-from socket import socket
+import socket
 import threading
 import struct
 import time

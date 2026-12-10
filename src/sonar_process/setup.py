@@ -26,6 +26,7 @@ setup(
         'console_scripts': [
             'csv_sensor_pub = sensor_pub.csv_sensor_pub:main',
             'ping_to_image_sim = sonar_process.ping_to_image_sim:main',
+            'ping_to_image = sonar_process.ping_to_image:main',
         ],
     },
 )
