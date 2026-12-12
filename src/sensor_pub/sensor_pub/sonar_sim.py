@@ -76,7 +76,7 @@ class SonarSimulator(Node):
         qos = QoSProfile(depth=1)
         self.publisher = self.create_publisher(
             Ping,
-            'ping',
+            'sonar/ping',
             qos
         )
 
@@ -112,19 +112,11 @@ class SonarSimulator(Node):
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.header.frame_id = self.frame_id
 
-        # Ping 基本信息
-        msg.ping_id = self.frame_index + 1
-
         # 声呐图像参数
-        msg.range = float(self.sonar_range)
         msg.range_resolution = float(self.range_resolution)
 
         msg.n_ranges = self.n_ranges
         msg.n_beams = self.n_beams
-
-        # 每行字节数和每像素字节数
-        msg.sample_size = 1
-        msg.step = self.n_beams
 
         # 填充有效图像数据
         msg.ping_data = frame.flatten().tolist()
