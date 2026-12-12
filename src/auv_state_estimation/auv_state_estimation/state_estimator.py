@@ -75,6 +75,7 @@ class AUVStateEstimator(Node):
     def stamp_to_sec(stamp):
         return stamp.sec + stamp.nanosec * 1e-9
 
+    #Update Orientation
     def imu_callback(self, msg):
 
         t = self.stamp_to_sec(msg.header.stamp)
@@ -112,6 +113,7 @@ class AUVStateEstimator(Node):
 
         self.orientation = q / norm
 
+    #Update Position
     def dvl_callback(self, msg):
 
         t = self.stamp_to_sec(msg.header.stamp)

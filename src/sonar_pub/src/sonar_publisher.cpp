@@ -25,7 +25,7 @@ public:
         frequency_mode_ = declare_parameter<int>("frequency_mode", 2);
         range_ = declare_parameter<double>("range", 10.0);
         gain_ = declare_parameter<double>("gain", 50.0);
-        sonar_frame_ = declare_parameter<std::string>("sonar_frame", "base_sonar");
+        sonar_frame_ = declare_parameter<std::string>("frame_id", "sonar_link");
         sound_speed_ = declare_parameter<double>("sound_speed", 1500.0);
         topic_name_ = declare_parameter<std::string>("topic_name", "/sonar/ping");
 
