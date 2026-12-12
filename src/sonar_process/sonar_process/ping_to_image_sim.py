@@ -7,7 +7,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.qos import QoSProfile
 
-from oculus_interfaces.msg import Ping
+from sonar_interfaces.msg import Ping
 from sensor_msgs.msg import Image
 
 from matplotlib.figure import Figure

@@ -8,22 +8,27 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(sonar_interfaces REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
 
-add_executable(sonar_pub src/sonar_pub.cpp)
+add_executable(sonar_pub src/sonar_publisher.cpp)
+
+target_link_options(sonar_pub PRIVATE -no-pie)
 
 target_include_directories(sonar_pub PRIVATE
 ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-target_link_libraries(sonar_pub PRIVATE
-  ${CMAKE_CURRENT_SOURCE_DIR}/lib/libM1200dSDK.a)
+target_link_libraries(sonar_pub
+  ${CMAKE_CURRENT_SOURCE_DIR}/lib/libM1200dSDK.a
   pthread)
 
 ament_target_dependencies(sonar_pub
   rclcpp
+  sonar_interfaces
 )
+
 install(TARGETS sonar_pub
   DESTINATION lib/${PROJECT_NAME}
 )

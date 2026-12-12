@@ -30,10 +30,6 @@ OTHER_VARIABLES = [
 ]
 
 SAMPLING_VARIABLES = IMU_VARIABLES + DVL_VARIABLES + OTHER_VARIABLES
-# ============================================================
-# ROS 2 节点
-# ============================================================
-
 class MoosSensorBridge(Node):
 
     def __init__(self):
@@ -43,21 +39,13 @@ class MoosSensorBridge(Node):
         # ---------------- ROS 参数 ----------------
         #host, port, client_name, publish_rate, imu_frame, dvl_frame
 
-        self.declare_parameter("host", "192.168.5.24")
-        self.declare_parameter("port", 9000)
-        self.declare_parameter("client_name", "pMoosSensorBridge")
-        self.declare_parameter("publish_rate", 10.0)
-        self.declare_parameter("imu_frame", "base_link")
-        self.declare_parameter("dvl_frame", "base_link")
-        self.declare_parameter("gps_frame", "base_link")
-
-        host = self.get_parameter("host").value
-        port = self.get_parameter("port").value
-        client_name = self.get_parameter("client_name").value
-        rate = self.get_parameter("publish_rate").value
-        self.imu_frame = self.get_parameter("imu_frame").value
-        self.dvl_frame = self.get_parameter("dvl_frame").value
-        self.gps_frame = self.get_parameter("gps_frame").value
+        host = self.declare_parameter("host", "192.168.5.24").value
+        port = self.declare_parameter("port", 9000).value
+        client_name = self.declare_parameter("client_name", "pMoosSensorBridge").value
+        rate = self.declare_parameter("publish_rate", 10.0).value
+        self.imu_frame = self.declare_parameter("imu_frame", "base_link").value
+        self.dvl_frame = self.declare_parameter("dvl_frame", "base_link").value
+        self.gps_frame = self.declare_parameter("gps_frame", "base_link").value
         if rate <= 0:
             raise ValueError("publish_rate must be positive")
 
@@ -107,10 +95,6 @@ class MoosSensorBridge(Node):
             self.publish_sensors
         )
 
-    # ----------------------------------------------------
-    # Euler -> Quaternion
-    # ----------------------------------------------------
-
     @staticmethod
     def euler_to_quaternion(roll, pitch, yaw):
 
@@ -130,9 +114,6 @@ class MoosSensorBridge(Node):
             cr * cp * cy + sr * sp * sy
         )
 
-    # ----------------------------------------------------
-    # Publish IMU
-    # ----------------------------------------------------
 
     def publish_imu(self, data, stamp):
 
@@ -211,6 +192,7 @@ class MoosSensorBridge(Node):
     # ----------------------------------------------------
 
     def publish_gps(self, data, stamp):
+        
         required = ["NAV_LAT", "NAV_LONG"]
         if not all(key in data for key in required):
             return
@@ -253,6 +235,7 @@ class MoosSensorBridge(Node):
     # Publish Depth
     # ----------------------------------------------------
     def publish_depth(self, data, stamp):
+
         msg = AUVDepth()
 
         if "NAV_DEPTH" in data:
