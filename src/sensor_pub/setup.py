@@ -14,7 +14,7 @@ setup(
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'launch'), glob('launch/*')),
-        (os.path.join('share', package_name, 'cfg'), glob('cfg/*'))
+        (os.path.join('share', package_name, 'config'), glob('config/*'))
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -30,7 +30,7 @@ setup(
     entry_points={
         'console_scripts': [
             'csv_sensor_pub = sensor_pub.csv_sensor_pub:main',
-            'moss_sensor_pub = sensor_pub.moss_sensor_pub:main',
+            'moos_sensor_pub = sensor_pub.moos_sensor_pub:main',
             'sonar_sim = sensor_pub.sonar_sim:main',
             'test_depth_pub = sensor_pub.test_depth_pub:main',
             'test_depth_sub = sensor_pub.test_depth_sub:main',

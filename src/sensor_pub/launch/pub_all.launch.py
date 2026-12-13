@@ -8,10 +8,10 @@ from launch_ros.actions import Node
 def generate_launch_description():
 
     sonar_config = os.path.join(
-        get_package_share_directory("sensor_pub"), "cfg", "oculus.yaml"
+        get_package_share_directory("sensor_pub"), "config", "sonar.yaml"
     )
     moos_config = os.path.join(
-        get_package_share_directory("sensor_pub"), "cfg", "moos_param.yaml"
+        get_package_share_directory("sensor_pub"), "config", "moos_param.yaml"
     )
         
     imu_dvl_node = Node(
@@ -23,17 +23,10 @@ def generate_launch_description():
     )
 
     oculus_sonar_node = Node(
-        package="oculus_ros2",
-        executable="oculus_sonar_node",
-        name="oculus_sonar",
+        package="sonar_pub",
+        executable="sonar_pub",
+        name="sonar_pub",
         parameters=[sonar_config],
-        namespace="sonar",
-        remappings=[
-            ("status", "status"),
-            ("ping", "ping"),
-            ("temperature", "temperature"),
-            ("pressure", "pressure"),
-        ],
         output="screen",
     )
 

@@ -5,10 +5,10 @@ from launch import LaunchDescription
 from launch_ros.actions import Node
 
 sonar_config = os.path.join(
-        get_package_share_directory("sensor_pub"), "cfg", "sonar.yaml"
+        get_package_share_directory("sensor_pub"), "config", "sonar.yaml"
     )
 sensor_config = os.path.join(
-        get_package_share_directory("sensor_pub"), "cfg", "csv_param.yaml"
+        get_package_share_directory("sensor_pub"), "config", "csv_param.yaml"
     )
 
 def generate_launch_description():
@@ -25,13 +25,6 @@ def generate_launch_description():
         package="sensor_pub",
         executable="sonar_sim",
         name="sonar_sim",
-        namespace="sonar",
-        remappings=[
-            ("status", "status"),
-            ("ping", "ping"),
-            ("temperature", "temperature"),
-            ("pressure", "pressure"),
-        ],
         output="screen",
         parameters=[sonar_config]
     )
