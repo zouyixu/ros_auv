@@ -4,7 +4,7 @@ import numpy as np
 import rclpy
 
 from rclpy.node import Node
-from rclpy.qos import QoSProfile
+from rclpy.qos import QoSProfile, ReliabilityPolicy
 
 from sonar_interfaces.msg import Ping
 from sensor_msgs.msg import Image
@@ -34,7 +34,11 @@ class PingToImage(Node):
         # -------------------------------
         # ROS publishers and subscribers
         # -------------------------------
-        qos = QoSProfile(depth=10)
+        # BEST_EFFORT 订阅兼容 RELIABLE 与 BEST_EFFORT 发布端(如 rosbag 回放)
+        qos = QoSProfile(
+            depth=10,
+            reliability=ReliabilityPolicy.BEST_EFFORT
+        )
 
         self.subscription = self.create_subscription(
             Ping,
@@ -89,70 +93,28 @@ class PingToImage(Node):
             )
             return
 
-        if msg.sample_size != 1:
-            self.get_logger().error(
-                f'Unsupported sample_size: {msg.sample_size}'
-            )
-            return
-
         # -------------------------------
         # 2. Parse raw sonar data
         # -------------------------------
         raw = np.asarray(msg.ping_data, dtype=np.uint8)
 
-        step = msg.step if msg.step > 0 else n_beams
-
-        if step < n_beams:
-            self.get_logger().error('Invalid Ping step')
-            return
-
-        if len(raw) < n_ranges * step:
-            self.get_logger().error(
-                'Ping data length is insufficient'
-            )
-            return
-
         frame = np.empty(
             (n_ranges, n_beams),
             dtype=np.uint8
         )
+        if raw.size != n_ranges * n_beams:
+            self.get_logger().warning(
+                'data size wrong'
+            )
+            return
 
         for i in range(n_ranges):
 
-            row_start = i * step
+            row_start = i * n_beams
 
-            # Current simulator uses has_gains=False.
-            if msg.has_gains:
-                if step < n_beams + 4:
-                    self.get_logger().error(
-                        'Invalid gain row layout'
-                    )
-                    return
-
-                gain = int.from_bytes(
-                    raw[row_start:row_start + 4].tobytes(),
-                    byteorder='little'
-                )
-
-                pixels = raw[
-                    row_start + 4:
-                    row_start + 4 + n_beams
-                ]
-
-                # Gain compensation
-                if gain > 0:
-                    pixels = np.clip(
-                        pixels.astype(np.float32) /
-                        np.sqrt(gain),
-                        0, 255
-                    ).astype(np.uint8)
-
-                frame[i] = pixels
-
-            else:
-                frame[i] = raw[
-                    row_start:row_start + n_beams
-                ]
+            frame[i] = raw[
+                row_start:row_start + n_beams
+            ]
 
         # -------------------------------
         # 3. Construct polar coordinates
