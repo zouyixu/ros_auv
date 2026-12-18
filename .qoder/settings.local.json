@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(find src:*)"
+      "Bash(find src:*)",
+      "Bash(find /home/u2204/Documents/ros_auv/src/sonar_interfaces /home/u2204/Documents/ros_auv/src/sonar_pub -type f \\\\\\( -name '*.msg' -o -name '*.py' -o -name '*.cpp' -o -name '*.hpp' -o -name '*.h' -o -name '*.launch.py' -o -name '*.yaml' -o -name '*.xml' \\\\\\) | sort)"
     ]
   }
 }
