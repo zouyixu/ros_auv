@@ -2,12 +2,15 @@
   ros__parameters:
     sonar_ip: "192.168.5.21"
     sonar_port: 52100
-    range: 10.0 # Sonar range (in meters), min=0.3, max=40.0.  Default value is 20.0.
+
+    range: 2.0 # Sonar range (in meters), min=0.3, max=40.0.  Default value is 20.0.
+
     gain: 50.0 # Gain percentage (%), min=0.1, max=100.0.  Default value is 50.0.
     
     frame_id: "sonar_link" # Frame of reference for the ping messages. Default value is "sonar_link".
+
     topic_name: "/sonar/ping" # Topic name for the ping messages. Default value is "/sonar/ping".
-    frequency_mode: 2 # Sonar beam frequency mode. Default value is 2.
-    # 1: Low frequency (1.2MHz, wide aperture).
-    # 2: High frequency (2.1MHz, narrow aperture).
+
+    frequency_mode: 2 # 1 low frequency, 2 high frequency.
+
     sound_speed: 1500.0 # Sound speed (in m/s, set to 0 for it to be calculated using salinity), min=1400.0, max=1600.0. Default value is 0.0.
