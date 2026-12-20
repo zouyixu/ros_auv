@@ -1,5 +1,6 @@
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
 
 import math
 import numpy as np
@@ -42,14 +43,14 @@ class AUVStateEstimator(Node):
             Imu,
             '/imu/data_raw',
             self.imu_callback,
-            10
+            qos_profile_sensor_data
         )
 
         self.dvl_sub = self.create_subscription(
             TwistStamped,
             '/dvl/twist',
             self.dvl_callback,
-            10
+            qos_profile_sensor_data
         )
 
         self.publish_timer = self.create_timer(
