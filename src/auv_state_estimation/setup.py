@@ -25,6 +25,7 @@ setup(
     entry_points={
         'console_scripts': [
             'state_estimator = auv_state_estimation.state_estimator:main',
+            'format_converter = auv_state_estimation.format_converter:main',
         ],
     },
 )

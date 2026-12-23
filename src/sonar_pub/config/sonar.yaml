@@ -3,7 +3,7 @@
     sonar_ip: "192.168.5.21"
     sonar_port: 52100
 
-    range: 2.0 # Sonar range (in meters), min=0.3, max=40.0.  Default value is 20.0.
+    range: 10.0 # Sonar range (in meters), min=0.3, max=40.0.  Default value is 20.0.
 
     gain: 50.0 # Gain percentage (%), min=0.1, max=100.0.  Default value is 50.0.
     
