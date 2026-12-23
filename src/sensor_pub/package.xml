@@ -12,6 +12,7 @@
   <depend>geometry_msgs</depend>
   <depend>auv_interfaces</depend>
   <depend>sonar_interfaces</depend>
+  <depend>auv_state_estimation</depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>

@@ -10,6 +10,10 @@ from geometry_msgs.msg import TwistStamped
 from sensor_msgs.msg import NavSatFix
 from auv_interfaces.msg import AUVDepth
 from tf_transformations import quaternion_from_euler
+from auv_state_estimation.sensor_format_converter import (
+    convert_imu_axis,
+    convert_imu_orientation
+)
 
 IMU_VARIABLES = [
     "IMU_GX", "IMU_GY", "IMU_GZ",
@@ -47,6 +51,7 @@ class MoosSensorBridge(Node):
         self.imu_frame = self.declare_parameter("imu_frame", "base_link").value
         self.dvl_frame = self.declare_parameter("dvl_frame", "base_link").value
         self.gps_frame = self.declare_parameter("gps_frame", "base_link").value
+        self.imu_topic = self.declare_parameter("imu_topic", "/imu/data_raw").value
         if rate <= 0:
             raise ValueError("publish_rate must be positive")
 
@@ -54,7 +59,7 @@ class MoosSensorBridge(Node):
 
         self.imu_pub = self.create_publisher(
             Imu,
-            "/imu/data_raw",
+            self.imu_topic,
             qos_profile_sensor_data
         )
         self.dvl_pub = self.create_publisher(
@@ -109,19 +114,34 @@ class MoosSensorBridge(Node):
         msg.header.frame_id = self.imu_frame
 
         # Angular velocity: rad/s
-        msg.angular_velocity.x = data["IMU_GX"]
-        msg.angular_velocity.y = data["IMU_GY"]
-        msg.angular_velocity.z = data["IMU_GZ"]
+        w, a = convert_imu_axis(
+            [
+                data["IMU_GX"],
+                data["IMU_GY"],
+                data["IMU_GZ"]
+            ],
+            [
+                data["IMU_AX"],
+                data["IMU_AY"],
+                data["IMU_AZ"]
+            ]
+        )
+
+        msg.angular_velocity.x = w[0]
+        msg.angular_velocity.y = w[1]
+        msg.angular_velocity.z = w[2]
 
         # Linear acceleration: m/s^2
-        msg.linear_acceleration.x = data["IMU_AX"]
-        msg.linear_acceleration.y = data["IMU_AY"]
-        msg.linear_acceleration.z = data["IMU_AZ"]
+        msg.linear_acceleration.x = a[0]
+        msg.linear_acceleration.y = a[1]
+        msg.linear_acceleration.z = a[2]
 
-        # Euler angles: degrees -> radians
-        roll = math.radians(data["IMU_ROLL"])
-        pitch = math.radians(data["IMU_PITCH"])
-        yaw = math.radians(data["IMU_HEADING"])
+        # Euler angles: degrees -> radians, 并修正朝向
+        roll, pitch, yaw = convert_imu_orientation([
+            math.radians(data["IMU_ROLL"]),
+            math.radians(data["IMU_PITCH"]),
+            math.radians(data["IMU_HEADING"])
+        ])
 
         q = quaternion_from_euler(
             roll, pitch, yaw

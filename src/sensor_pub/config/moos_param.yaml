@@ -3,3 +3,5 @@
     host: 192.168.5.24
     port: 9000
     client_name: "pReader"
+    imu_frame_id: "base_link"
+    imu_topic: "/imu/raw"
