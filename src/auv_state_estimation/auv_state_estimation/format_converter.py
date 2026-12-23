@@ -12,24 +12,6 @@ from tf_transformations import (
     quaternion_from_euler
 )
 
-@staticmethod
-def euler_to_quaternion(roll, pitch, yaw):
-
-    cr = math.cos(roll / 2.0)
-    sr = math.sin(roll / 2.0)
-
-    cp = math.cos(pitch / 2.0)
-    sp = math.sin(pitch / 2.0)
-
-    cy = math.cos(yaw / 2.0)
-    sy = math.sin(yaw / 2.0)
-
-    return (
-        sr * cp * cy - cr * sp * sy,
-        cr * sp * cy + sr * cp * sy,
-        cr * cp * sy - sr * sp * cy,
-        cr * cp * cy + sr * sp * sy
-    )
 
 def rotate_vector(v):
     """
@@ -49,26 +31,6 @@ def rotate_vector(v):
 def wrap_angle(angle):
     """归一化到 [-pi, pi)"""
     return (angle + math.pi) % (2.0 * math.pi) - math.pi
-
-
-def euler_to_quaternion(roll, pitch, yaw):
-    """ZYX 欧拉角转换为 ROS 四元数 x,y,z,w"""
-
-    cr = math.cos(roll / 2.0)
-    sr = math.sin(roll / 2.0)
-
-    cp = math.cos(pitch / 2.0)
-    sp = math.sin(pitch / 2.0)
-
-    cy = math.cos(yaw / 2.0)
-    sy = math.sin(yaw / 2.0)
-
-    return [
-        sr * cp * cy - cr * sp * sy,
-        cr * sp * cy + sr * cp * sy,
-        cr * cp * sy - sr * sp * cy,
-        cr * cp * cy + sr * sp * sy
-    ]
 
 
 class SensorConverter(Node):
@@ -159,7 +121,7 @@ class SensorConverter(Node):
         yaw_new = (np.pi / 2.0 - yaw + np.pi) % (2.0 * np.pi) - np.pi
         #yaw_new = wrap_angle(np.pi / 2.0 - yaw)
         # 重新生成四元数
-        q_new = euler_to_quaternion(
+        q_new = quaternion_from_euler(
             roll,
             pitch,
             yaw_new

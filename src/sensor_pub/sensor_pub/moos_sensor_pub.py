@@ -9,6 +9,7 @@ from sensor_msgs.msg import Imu
 from geometry_msgs.msg import TwistStamped
 from sensor_msgs.msg import NavSatFix
 from auv_interfaces.msg import AUVDepth
+from tf_transformations import quaternion_from_euler
 
 IMU_VARIABLES = [
     "IMU_GX", "IMU_GY", "IMU_GZ",
@@ -56,7 +57,6 @@ class MoosSensorBridge(Node):
             "/imu/data_raw",
             qos_profile_sensor_data
         )
-
         self.dvl_pub = self.create_publisher(
             TwistStamped,
             "/dvl/twist",
@@ -95,25 +95,6 @@ class MoosSensorBridge(Node):
             self.publish_sensors
         )
 
-    @staticmethod
-    def euler_to_quaternion(roll, pitch, yaw):
-
-        cr = math.cos(roll / 2.0)
-        sr = math.sin(roll / 2.0)
-
-        cp = math.cos(pitch / 2.0)
-        sp = math.sin(pitch / 2.0)
-
-        cy = math.cos(yaw / 2.0)
-        sy = math.sin(yaw / 2.0)
-
-        return (
-            sr * cp * cy - cr * sp * sy,
-            cr * sp * cy + sr * cp * sy,
-            cr * cp * sy - sr * sp * cy,
-            cr * cp * cy + sr * sp * sy
-        )
-
 
     def publish_imu(self, data, stamp):
 
@@ -142,7 +123,7 @@ class MoosSensorBridge(Node):
         pitch = math.radians(data["IMU_PITCH"])
         yaw = math.radians(data["IMU_HEADING"])
 
-        q = self.euler_to_quaternion(
+        q = quaternion_from_euler(
             roll, pitch, yaw
         )
 
@@ -176,8 +157,8 @@ class MoosSensorBridge(Node):
         msg.header.frame_id = self.dvl_frame
 
         # Linear velocity: m/s
-        msg.twist.linear.x = data["DVL_BI_tv"]
-        msg.twist.linear.y = data["DVL_BI_lv"]
+        msg.twist.linear.x = data["DVL_BI_lv"]
+        msg.twist.linear.y = data["DVL_BI_tv"]
         msg.twist.linear.z = data["DVL_BI_nv"]
 
         # DVL does not directly provide angular velocity
