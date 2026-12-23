@@ -4,6 +4,9 @@
 /log/
 /bag_files/
 /src/oculus_ros2/
+
+*.stl
+
 # Python cache
 __pycache__/
 *.py[cod]
