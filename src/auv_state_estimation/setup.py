@@ -17,6 +17,8 @@ setup(
             glob('config/*.yaml')),
         (os.path.join('share', package_name, 'launch'),
             glob('launch/*.launch.py')),
+        (os.path.join('share', package_name, 'mesh'),
+            glob('mesh/*')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -35,6 +37,7 @@ setup(
             'format_converter = auv_state_estimation.format_converter:main',
             'trajectory_publisher = auv_state_estimation.trajectory_publisher:main',
             'marker_pub = auv_state_estimation.marker_pub:main',
+            'model_pub = auv_state_estimation.model_pub:main',
         ],
     },
 )
