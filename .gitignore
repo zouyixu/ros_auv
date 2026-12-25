@@ -4,6 +4,7 @@
 /log/
 /bag_files/
 /src/oculus_ros2/
+/src/auv_state_estimation/mesh/
 
 *.stl
 
